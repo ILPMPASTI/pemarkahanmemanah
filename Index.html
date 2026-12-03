@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sistem Kelayakan Memanah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f6f3ea;--ink:#1d2a22;--muted:#6b7a70;--line:#d9d3c2;--green:#2f5d46;--gold:#b98521;--card:#fffdf7;--up:#2f7a4f;--down:#a4402f}
+*{box-sizing:border-box}
+body{margin:0;font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--paper);color:var(--ink);padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+header{padding:18px 16px 6px}
+h1{font-family:"Newsreader",Georgia,serif;font-weight:500;font-size:26px;margin:0}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--up);margin-right:6px;vertical-align:middle}
+main{padding:8px 16px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;padding:14px 4px;border:0;background:none;font:inherit;font-size:14px;color:var(--muted)}
+nav button[aria-selected=true]{color:var(--green);font-weight:600;box-shadow:inset 0 3px 0 var(--green)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.title{font-family:"Newsreader",Georgia,serif;font-size:19px;margin:0 0 6px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=password],input[type=number],select{font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+.btn{font:inherit;font-size:15px;padding:12px 16px;border-radius:8px;border:1px solid var(--green);background:var(--green);color:#fff;width:100%;margin-top:12px}
+.btn.ghost{background:#fff;color:var(--green)}
+.btn.danger{background:#fff;color:var(--down);border-color:var(--down)}
+.btn.small{width:auto;padding:6px 10px;margin:0;font-size:13px}
+.msg{font-size:13px;color:var(--muted);margin-top:8px;min-height:18px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.chip{flex:0 0 auto;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:13px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.slots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0}
+.slot{aspect-ratio:1;border:1.5px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:20px;font-weight:600;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
+.slot.sel{border-color:var(--green);box-shadow:0 0 0 2px var(--green) inset}
+.slot.x{color:var(--gold)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.keys button{padding:14px 0;font:inherit;font-size:18px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.keys button[data-key=X]{color:var(--gold);font-weight:600}
+.big{font-family:"Newsreader",Georgia,serif;font-size:32px;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:13px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.seg button{flex:1;padding:10px;border:0;background:#fff;font:inherit;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--green);color:#fff}
+table{width:100%;border-collapse:collapse}
+td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:15px;vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:500}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.rank{width:52px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.cut td{border-bottom:2px solid var(--gold)}
+tr.out td{color:var(--muted)}
+.mv{font-size:12px;margin-left:4px}
+.up{color:var(--up)} .down{color:var(--down)}
+.hint{font-size:13px;color:var(--muted);margin:12px 2px}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#efe6c8;color:var(--ink)}
+label.btn{display:block;text-align:center;box-sizing:border-box}
+.thumb{width:100%;max-height:280px;object-fit:contain;background:#111;border-radius:8px;border:1px solid var(--line);margin-top:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kelayakan Memanah</h1>
+  <div class="sub"><span class="live"></span>Kedudukan langsung · 62 peserta · 16 terbaik ke pusingan seterusnya</div>
+</header>
+<main id="app"></main>
+<nav id="tabs">
+  <button data-tab="peserta">Peserta</button>
+  <button data-tab="papan">Dashboard</button>
+  <button data-tab="admin">Admin</button>
+</nav>
+
+<script>
+const KEY = 'kelayakan_v2';
+const ADMIN_PIN = '1111';
+const MAX_PLAYERS = 62, TOP = 16, ARROWS = 6, MAX_SETS = 12;
+const KEYS = ['X','10','9','8','7','6','5','4','3','2','1','M'];
+const CATS = ['Recurve','Compound','Barebow'];
+
+let db = load();
+let tab = 'peserta';
+let board = 'semua';          // 'semua' (62) atau 'top' (16 terbaik)
+let me = null;                // peserta yang log masuk
+let adminOk = false;          // admin yang log masuk (memori sahaja)
+let adminPick = null;         // pemain yang sedang dikemas kini oleh admin
+let ptrOwner = null, setIdx = 0, slotIdx = 0;
+let prevRank = {};            // kedudukan papan sebelumnya, untuk anak panah ▲/▼
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if (d && Array.isArray(d.players)) return d;
+  } catch (e) {}
+  return {settings: {sets: MAX_SETS}, players: []};
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); return true; } catch (e) { return false; } }
+
+// Kemas kini langsung: perubahan dari tab atau peranti lain dipaparkan serta-merta
+window.addEventListener('storage', e => {
+  if (e.key !== KEY) return;
+  db = load();
+  if (tab === 'papan') render();
+});
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const newSets = () => Array.from({length: MAX_SETS}, () => Array(ARROWS).fill(null));
+const byId = id => db.players.find(p => p.id === id);
+const activeSets = p => p.sets.slice(0, db.settings.sets);
+const setTotal = s => s.reduce((t, a) => t + (a ? a.v : 0), 0);
+const setX = s => s.filter(a => a && a.x).length;
+const label = a => !a ? '–' : a.x ? 'X' : a.v === 0 ? 'M' : String(a.v);
+const firstEmpty = s => s.findIndex(a => !a);
+
+function totals(p) {
+  let t = 0, x = 0, done = 0;
+  activeSets(p).forEach(s => { t += setTotal(s); x += setX(s); if (s.every(Boolean)) done++; });
+  return {t, x, done};
+}
+
+function ranking() {
+  const list = db.players.map(p => ({p, ...totals(p)}))
+    .sort((a, b) => (b.t - a.t) || (b.x - a.x) || a.p.name.localeCompare(b.p.name));
+  let rank = 0;
+  list.forEach((r, i) => {
+    if (i === 0 || r.t !== list[i-1].t || r.x !== list[i-1].x) rank = i + 1;
+    r.rank = rank;
+  });
+  return list;
+}
+
+// ---------- Pointer markah ----------
+function resetPointer(p) {
+  const sets = activeSets(p);
+  let si = sets.findIndex(s => s.some(a => !a));
+  if (si < 0) si = 0;
+  setIdx = si;
+  const f = firstEmpty(sets[si]);
+  slotIdx = f < 0 ? 0 : f;
+}
+function ensurePointer(p) {
+  if (ptrOwner !== p.id) { ptrOwner = p.id; resetPointer(p); }
+}
+function advance(p) {
+  const s = p.sets[setIdx];
+  if (s.every(Boolean)) {
+    for (let i = setIdx + 1; i < db.settings.sets; i++) {
+      const f = firstEmpty(p.sets[i]);
+      if (f >= 0) { setIdx = i; slotIdx = f; return; }
+    }
+    return;
+  }
+  for (let k = 1; k < ARROWS; k++) {
+    const j = (slotIdx + k) % ARROWS;
+    if (!s[j]) { slotIdx = j; return; }
+  }
+}
+
+// ---------- Panel markah (dikongsi oleh peserta dan admin) ----------
+function scoreHTML(p) {
+  ensurePointer(p);
+  const s = p.sets[setIdx];
+  const tot = totals(p);
+  return `
+    <div class="card">
+      <div class="row"><strong>${esc(p.name)}</strong><span class="pill">${esc(p.cat)}</span></div>
+      <div class="chips">
+        ${activeSets(p).map((x, i) => `<button class="chip" data-set="${i}" aria-pressed="${i === setIdx}">Set ${i+1} · ${setTotal(x)}</button>`).join('')}
+      </div>
+      <div class="slots">
+        ${s.map((a, j) => `<button class="slot ${j === slotIdx ? 'sel' : ''} ${a && a.x ? 'x' : ''}" data-slot="${j}">${label(a)}</button>`).join('')}
+      </div>
+      <div class="keys">${KEYS.map(k => `<button data-key="${k}">${k}</button>`).join('')}</div>
+      <div class="row" style="margin-top:10px">
+        <button class="chip" data-clear="1">Padam anak panah</button>
+        <span class="muted">Set ini: ${setTotal(s)} mata</span>
+      </div>
+      <div style="margin-top:12px">
+        ${p.photos && p.photos[setIdx] ? `<img class="thumb" src="${p.photos[setIdx]}" alt="Gambar sasaran set ${setIdx + 1}">
+        <div class="row" style="margin-top:8px"><label class="btn small ghost" for="cam">Ganti gambar</label><button class="btn small danger" data-photo-del="1">Padam gambar</button></div>` : `<label class="btn ghost" for="cam">📷 Ambil gambar sasaran set ${setIdx + 1}</label>`}
+        <input id="cam" type="file" accept="image/*" capture="environment" hidden>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="align-items:flex-end">
+        <div><div class="muted">Jumlah</div><div class="big">${tot.t}</div></div>
+        <div style="text-align:right"><div class="muted">X</div><div class="big">${tot.x}</div></div>
+      </div>
+      <div class="muted" style="margin-top:6px">${tot.done} daripada ${db.settings.sets} set siap · disimpan terus</div>
+    </div>`;
+}
+
+// ---------- Mod peserta ----------
+function pesertaHTML() {
+  if (me && byId(me)) {
+    return `
+      <div class="row" style="margin-bottom:10px"><span class="muted">Mod peserta</span><button class="btn small ghost" id="btnLogout">Keluar</button></div>
+      ${scoreHTML(byId(me))}`;
+  }
+  me = null;
+  const full = db.players.length >= MAX_PLAYERS;
+  return `
+    <div class="card">
+      <div class="title">Daftar sebagai peserta</div>
+      <label for="nm">Nama penuh</label>
+      <input id="nm" type="text" placeholder="Contoh: Ahmad bin Ali" ${full ? 'disabled' : ''}>
+      <label for="ct">Kategori</label>
+      <select id="ct" ${full ? 'disabled' : ''}>${CATS.map(c => `<option>${c}</option>`).join('')}</select>
+      <label for="pn">PIN 4 digit (untuk isi markah)</label>
+      <input id="pn" type="password" inputmode="numeric" maxlength="4" ${full ? 'disabled' : ''}>
+      <button class="btn" id="btnDaftar" ${full ? 'disabled' : ''}>Daftar</button>
+      <div class="msg" id="msgDaftar">${full ? 'Pendaftaran penuh (62 peserta).' : `${db.players.length} daripada ${MAX_PLAYERS} peserta sudah daftar.`}</div>
+    </div>
+    <div class="card">
+      <div class="title">Log masuk</div>
+      <label for="lg">Nama</label>
+      <select id="lg">
+        <option value="">Pilih nama</option>
+        ${db.players.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}
+      </select>
+      <label for="lpn">PIN</label>
+      <input id="lpn" type="password" inputmode="numeric" maxlength="4">
+      <button class="btn" id="btnLogin">Masuk</button>
+      <div class="msg" id="msgLogin"></div>
+    </div>`;
+}
+
+// ---------- Dashboard ----------
+function papanHTML() {
+  const list = ranking();
+  if (!list.length) return `<p class="hint">Belum ada peserta. Peserta boleh daftar di tab Peserta.</p>`;
+  const cut = list[TOP - 1];
+  let shown = list;
+  if (board === 'top') shown = list.filter(r => r.rank <= TOP || (cut && r.t === cut.t && r.x === cut.x));
+  const lastTop = shown.reduce((acc, r, i) => r.rank <= TOP ? i : acc, -1);
+  const notDone = list.filter(r => r.done < db.settings.sets).length;
+
+  const html = `
+    <div class="seg">
+      <button data-board="semua" aria-pressed="${board === 'semua'}">Keseluruhan (${list.length})</button>
+      <button data-board="top" aria-pressed="${board === 'top'}">16 terbaik</button>
+    </div>
+    <div class="muted" style="margin-bottom:8px">Dikemas kini ${new Date().toLocaleTimeString('ms-MY', {hour:'2-digit', minute:'2-digit', second:'2-digit'})} · ${notDone} masih dalam pertandingan</div>
+    <table>
+      <tr><th>No</th><th>Nama</th><th class="num">Jumlah</th><th class="num">X</th><th class="num">Set</th></tr>
+      ${shown.map((r, i) => {
+        const pr = prevRank[r.p.id];
+        let mv = '';
+        if (pr !== undefined && pr !== r.rank) mv = pr > r.rank ? '<span class="mv up">▲</span>' : '<span class="mv down">▼</span>';
+        return `
+        <tr class="${i === lastTop ? 'cut' : ''} ${r.rank > TOP ? 'out' : ''}">
+          <td class="rank">${r.rank}${mv}</td>
+          <td>${esc(r.p.name)}<div class="muted">${esc(r.p.cat)}</div></td>
+          <td class="num">${r.t}</td>
+          <td class="num">${r.x}</td>
+          <td class="num">${r.done}/${db.settings.sets}</td>
+        </tr>`;}).join('')}
+    </table>
+    <p class="hint">${board === 'top' ? 'Garisan emas ialah had 16 teratas. Seri jumlah dan X berkongsi kedudukan.' : 'Kedudukan dikira mengikut jumlah mata, kemudian X.'} ▲/▼ menunjukkan pergerakan sejak paparan terakhir.</p>`;
+
+  // Simpan kedudukan untuk paparan seterusnya
+  prevRank = {};
+  list.forEach(r => { prevRank[r.p.id] = r.rank; });
+  return html;
+}
+
+// ---------- Mod admin ----------
+function adminHTML() {
+  if (!adminOk) {
+    return `
+      <div class="card">
+        <div class="title">Log masuk admin</div>
+        <label for="apin">PIN admin</label>
+        <input id="apin" type="password" inputmode="numeric" maxlength="4">
+        <button class="btn" id="btnAdminLogin">Masuk</button>
+        <div class="msg" id="msgAdmin"></div>
+      </div>`;
+  }
+  const picked = adminPick && byId(adminPick);
+  const full = db.players.length >= MAX_PLAYERS;
+  return `
+    <div class="row" style="margin-bottom:10px"><span class="muted">Mod admin</span><button class="btn small ghost" id="btnAdminLogout">Keluar admin</button></div>
+    <div class="card">
+      <label for="setsInput">Bilangan set (6 anak panah setiap set)</label>
+      <input id="setsInput" type="number" min="1" max="${MAX_SETS}" value="${db.settings.sets}">
+    </div>
+    <div class="card">
+      <div class="title">Tambah peserta</div>
+      <label for="anm">Nama</label>
+      <input id="anm" type="text" ${full ? 'disabled' : ''}>
+      <label for="act">Kategori</label>
+      <select id="act" ${full ? 'disabled' : ''}>${CATS.map(c => `<option>${c}</option>`).join('')}</select>
+      <label for="apn">PIN peserta (4 digit)</label>
+      <input id="apn" type="text" inputmode="numeric" maxlength="4" ${full ? 'disabled' : ''}>
+      <button class="btn" id="btnAddPlayer" ${full ? 'disabled' : ''}>Tambah</button>
+      <div class="msg" id="msgAdd">${db.players.length} daripada ${MAX_PLAYERS} peserta</div>
+    </div>
+    <div class="card" style="padding:0;overflow-x:auto">
+      <table>
+        <tr><th>No</th><th>Nama</th><th class="num">Jumlah</th><th class="num">Set</th><th></th></tr>
+        ${db.players.map((p, i) => {
+          const t = totals(p);
+          return `<tr>
+            <td class="rank">${i+1}</td>
+            <td>${esc(p.name)}<div class="muted">${esc(p.cat)}</div></td>
+            <td class="num">${t.t}</td>
+            <td class="num">${t.done}/${db.settings.sets}</td>
+            <td style="white-space:nowrap">
+              <button class="btn small ghost" data-admin-edit="${p.id}">Markah</button>
+              <button class="btn small ghost" data-admin-pin="${p.id}">PIN</button>
+              <button class="btn small danger" data-admin-del="${p.id}">Padam</button>
+            </td>
+          </tr>`;}).join('')}
+      </table>
+    </div>
+    ${picked ? `<div class="muted" style="margin:6px 0">Admin sedang kemas kini markah peserta ini:</div>${scoreHTML(picked)}` : `<p class="hint">Tekan "Markah" pada peserta untuk isi atau betulkan markah mereka.</p>`}`;
+}
+
+function render() {
+  document.querySelectorAll('#tabs button').forEach(b =>
+    b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+  const app = document.getElementById('app');
+  if (tab === 'peserta') app.innerHTML = pesertaHTML();
+  else if (tab === 'papan') app.innerHTML = papanHTML();
+  else app.innerHTML = adminHTML();
+}
+
+// Kecilkan gambar supaya muat dalam storan dan kekal jelas untuk sasaran
+function compressImage(file, cb) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const sc = Math.min(1, 800 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * sc);
+      c.height = Math.round(img.height * sc);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      cb(c.toDataURL('image/jpeg', 0.7));
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ---------- Acara ----------
+document.getElementById('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  tab = b.dataset.tab; render();
+});
+
+const app = document.getElementById('app');
+
+function scoringPlayer() {
+  if (tab === 'admin') return adminOk && adminPick ? byId(adminPick) : null;
+  if (tab === 'peserta') return me ? byId(me) : null;
+  return null;
+}
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const id = b.id;
+
+  // Peserta
+  if (id === 'btnDaftar') {
+    const nm = document.getElementById('nm').value.trim();
+    const pn = document.getElementById('pn').value.trim();
+    const msg = document.getElementById('msgDaftar');
+    if (!nm) { msg.textContent = 'Sila isi nama penuh.'; return; }
+    if (!/^\d{4}$/.test(pn)) { msg.textContent = 'PIN mesti 4 digit.'; return; }
+    if (db.players.length >= MAX_PLAYERS) { msg.textContent = 'Pendaftaran penuh.'; return; }
+    if (db.players.some(p => p.name.toLowerCase() === nm.toLowerCase())) { msg.textContent = 'Nama ini sudah berdaftar.'; return; }
+    const p = {id: 'p' + Date.now().toString(36), name: nm, cat: document.getElementById('ct').value, pin: pn, sets: newSets()};
+    db.players.push(p); save();
+    me = p.id; ptrOwner = null; render();
+    return;
+  }
+  if (id === 'btnLogin') {
+    const pid = document.getElementById('lg').value;
+    const pin = document.getElementById('lpn').value;
+    const msg = document.getElementById('msgLogin');
+    const p = byId(pid);
+    if (!p) { msg.textContent = 'Pilih nama.'; return; }
+    if (p.pin !== pin) { msg.textContent = 'PIN salah.'; return; }
+    me = p.id; ptrOwner = null; render(); return;
+  }
+  if (id === 'btnLogout') { me = null; ptrOwner = null; render(); return; }
+
+  // Dashboard
+  if (b.dataset.board !== undefined) { board = b.dataset.board; render(); return; }
+
+  // Admin
+  if (id === 'btnAdminLogin') {
+    if (document.getElementById('apin').value === ADMIN_PIN) { adminOk = true; render(); }
+    else document.getElementById('msgAdmin').textContent = 'PIN admin salah.';
+    return;
+  }
+  if (id === 'btnAdminLogout') { adminOk = false; adminPick = null; ptrOwner = null; render(); return; }
+  if (id === 'btnAddPlayer') {
+    const nm = document.getElementById('anm').value.trim();
+    const pn = document.getElementById('apn').value.trim();
+    const msg = document.getElementById('msgAdd');
+    if (!nm) { msg.textContent = 'Sila isi nama.'; return; }
+    if (!/^\d{4}$/.test(pn)) { msg.textContent = 'PIN mesti 4 digit.'; return; }
+    if (db.players.length >= MAX_PLAYERS) { msg.textContent = 'Sudah 62 peserta.'; return; }
+    db.players.push({id: 'a' + Date.now().toString(36), name: nm, cat: document.getElementById('act').value, pin: pn, sets: newSets()});
+    save(); render(); return;
+  }
+  if (b.dataset.adminEdit !== undefined) {
+    adminPick = b.dataset.adminEdit; ptrOwner = null; render();
+    document.getElementById('app').scrollIntoView({block: 'start'});
+    return;
+  }
+  if (b.dataset.adminPin !== undefined) {
+    const p = byId(b.dataset.adminPin);
+    const pn = prompt(`PIN baharu untuk ${p.name} (4 digit):`);
+    if (pn && /^\d{4}$/.test(pn.trim())) { p.pin = pn.trim(); save(); render(); }
+    else if (pn !== null) alert('PIN mesti 4 digit.');
+    return;
+  }
+  if (b.dataset.adminDel !== undefined) {
+    const p = byId(b.dataset.adminDel);
+    if (confirm(`Padam ${p.name} dan semua markahnya?`)) {
+      db.players = db.players.filter(x => x.id !== p.id);
+      if (adminPick === p.id) adminPick = null;
+      if (me === p.id) me = null;
+      save(); render();
+    }
+    return;
+  }
+
+  // Panel markah (peserta atau admin)
+  const p = scoringPlayer();
+  if (!p) return;
+  if (b.dataset.set !== undefined) {
+    setIdx = +b.dataset.set;
+    const f = firstEmpty(p.sets[setIdx]); slotIdx = f < 0 ? 0 : f;
+    render(); return;
+  }
+  if (b.dataset.slot !== undefined) { slotIdx = +b.dataset.slot; render(); return; }
+  if (b.dataset.key !== undefined) {
+    const k = b.dataset.key;
+    p.sets[setIdx][slotIdx] = k === 'X' ? {v: 10, x: true} : k === 'M' ? {v: 0, x: false} : {v: +k, x: false};
+    advance(p); save(); render(); return;
+  }
+  if (b.dataset.clear !== undefined) { p.sets[setIdx][slotIdx] = null; save(); render(); return; }
+  if (b.dataset.photoDel !== undefined) { if (p.photos) delete p.photos[setIdx]; save(); render(); return; }
+});
+
+app.addEventListener('change', e => {
+  if (e.target.id === 'cam') {
+    const p = scoringPlayer();
+    const f = e.target.files && e.target.files[0];
+    if (!p || !f) return;
+    compressImage(f, url => {
+      if (!p.photos) p.photos = {};
+      p.photos[setIdx] = url;
+      if (!save()) alert('Storan peranti penuh. Padam gambar lama, kemudian cuba semula.');
+      render();
+    });
+    return;
+  }
+  if (e.target.id === 'setsInput') {
+    const v = parseInt(e.target.value, 10) || 1;
+    db.settings.sets = Math.min(MAX_SETS, Math.max(1, v));
+    if (setIdx >= db.settings.sets) setIdx = db.settings.sets - 1;
+    save(); render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
